@@ -1,0 +1,34 @@
+# General
+This project ships with a database module using JPA (Java Persistence API) and SQL. This is not fixed, though. **Any kind of database can be included within this project** (for more information, look at "Database Management > Module Architecture").
+
+# Module Architecture
+The software architecture of this module is a bit more complex because it allows database interchangeability.
+
+## Interfaces
+There are mainly 3 Interfaces you have to know in order to work with this code:
+
+* `EntityUpdater` (declares methods for loading entities)
+* `EntityFetcher` (declares methods for persisting entities)
+* `DataBaseManager` (declares methods for database management, e.g. connection management)
+
+Those Interfaces must be implemented in order to support a database. For JPA, you'll find the following implementations in the subpackage `sql`:
+
+* `JPAEntityUpdater`
+* `JPAEntityFetcher`
+* `JPADataBaseManager`
+
+In order to provide support for another database, you have to implement those interfaces and load them in the class `DataBaseAccess`.
+
+## Important classes
+As mentioned above, a very important class is `DataBaseAccess`. It loads the currently used interface implementations and is the ***central access point*** of the database module. It also renders the interface implementations (and therefore support for a specific database) pluggable. 
+
+## How to implement a new fetching or update routine?
+Add method in interface `EntityUpdater` for updates and `EntityFetcher` for fetching routines. Then implement these in your implementation classes.
+
+## How to add database support for another database (e.g. REDIS)?
+
+. Create new package for your interface implementations, e.g. `db.redis`.
+. Create implementations for all 3 interfaces (e.g. `RedisEntityUpdater`, `RedisEntityFetcher`, `RedisDataBaseManager`)
+. Set your own implementations as new objects used in `DataBaseAccess` (via setter or by reference).
+
+This allows for interchangeability between different database-client implementations.
